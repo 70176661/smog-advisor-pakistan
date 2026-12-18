@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Live AQI, plain-language health advice, best outdoor hours, 24-hour forecast, and mask guide for Pakistani cities.">
+  <meta name="theme-color" content="#0f172a">
+  <title>Smog Advisor Pakistan — Live AQI &amp; Daily Health Guidance</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23dc2626'/%3E%3Cpath d='M8 18c2.5-3 5.5-3 8 0s5.5 3 8 0' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M9 12.5c2-2.2 4.5-2.2 7 0s5 2.2 7 0' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' opacity='.8'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToMain">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <span class="brand-title" data-i18n="appTitle">Smog Advisor Pakistan</span>
+          <span class="brand-sub" data-i18n="appSubtitle">Live Air Quality &amp; Daily Guidance</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="lang-toggle" role="group" aria-label="Language selector">
+          <button type="button" class="toggle-pill" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="toggle-pill" data-lang="ur" aria-pressed="false">Roman Urdu</button>
+        </div>
+
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="share-btn" class="share-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span data-i18n="shareBtn">Share</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="city-bar" aria-label="City selection">
+    <div class="container city-bar-inner">
+      <div class="city-chips" id="city-chips" role="group" aria-label="Major Pakistani cities"></div>
+
+      <div class="city-tools">
+        <label class="sr-only" for="city-select" data-i18n="selectCityLabel">Choose a city</label>
+        <select id="city-select" class="city-select"></select>
+
+        <button type="button" id="locate-btn" class="tool-btn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+          </svg>
+          <span data-i18n="useLocation">Use my location</span>
+        </button>
+
+        <div class="other-city-wrap">
+          <button type="button" id="other-city-toggle" class="tool-btn tool-btn-subtle" aria-expanded="false" aria-controls="city-search-panel">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span data-i18n="otherCityBtn">Other city</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="city-search-panel" class="city-search-panel" hidden>
+        <form id="city-search-form" class="city-search-form" autocomplete="off">
+          <input type="search" id="city-search-input" class="city-search-input" placeholder="Search any city in Pakistan or worldwide..." data-i18n-placeholder="searchPlaceholder">
+          <button type="submit" class="tool-btn" data-i18n="searchBtn">Search</button>
+        </form>
+        <div id="city-search-results" class="city-search-results" role="region" aria-live="polite"></div>
+      </div>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+    </div>
+  </section>
+
+  <main id="main-content">
+    <!-- Atmospheric AQI Hero -->
+    <section id="aqi-hero" class="aqi-hero" data-category="moderate" aria-live="polite">
+      <div class="hero-haze" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-primary">
+          <div class="hero-location-row">
+            <h1 id="hero-city-name" class="hero-city">Lahore</h1>
+            <span id="hero-distance-tag" class="hero-tag" hidden></span>
+            <span id="hero-offline-tag" class="hero-tag hero-tag-warn" hidden></span>
+          </div>
+
+          <div class="hero-reading">
+            <div class="hero-number-wrap">
+              <span class="hero-aqi-label" data-i18n="usAqiLabel">US AQI</span>
+              <div id="hero-aqi-value" class="hero-aqi-number">--</div>
+            </div>
+
+            <div class="hero-category-block">
+              <span id="hero-category-badge" class="hero-category-badge">--</span>
+              <p id="hero-summary-line" class="hero-summary-line"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-item">
+            <span class="metric-label">PM2.5</span>
+            <strong id="hero-pm25" class="metric-value">--</strong>
+            <span class="metric-unit">&micro;g/m&sup3;</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">PM10</span>
+            <strong id="hero-pm10" class="metric-value">--</strong>
+            <span class="metric-unit">&micro;g/m&sup3;</span>
+          </div>
+          <div class="metric-item metric-item-wide">
+            <span class="metric-label" data-i18n="lastUpdatedLabel">Last updated</span>
+            <strong id="hero-updated" class="metric-time">--</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- AQI Scale Bar -->
+      <div class="container hero-scale-wrap">
+        <div class="aqi-scale-bar" id="aqi-scale-bar" aria-label="US EPA AQI scale">
+          <div class="scale-seg scale-good" data-range="0–50"><span>0–50</span><small data-i18n="cat_good">Good</small></div>
+          <div class="scale-seg scale-moderate" data-range="51–100"><span>51–100</span><small data-i18n="cat_moderate">Moderate</small></div>
+          <div class="scale-seg scale-usg" data-range="101–150"><span>101–150</span><small data-i18n="cat_usg_short">Sensitive</small></div>
+          <div class="scale-seg scale-unhealthy" data-range="151–200"><span>151–200</span><small data-i18n="cat_unhealthy">Unhealthy</small></div>
+          <div class="scale-seg scale-very" data-range="201–300"><span>201–300</span><small data-i18n="cat_very_unhealthy">Very Unhealthy</small></div>
+          <div class="scale-seg scale-hazardous" data-range="301+"><span>301+</span><small data-i18n="cat_hazardous">Hazardous</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Advice & Best/Worst Windows -->
+    <section class="section-band container editorial-split">
+      <div class="advice-panel" id="advice-section">
+        <div class="section-head">
+          <h2 data-i18n="whatToDoTitle">What should I do today?</h2>
+          <p class="section-sub" data-i18n="chooseGroupPrompt">Select who you are checking for:</p>
+        </div>
+
+        <div class="group-switcher" id="group-switcher" role="group" aria-label="Person group"></div>
+
+        <article class="advice-body" id="advice-body" aria-live="polite"></article>
+      </div>
+
+      <aside class="windows-panel" aria-labelledby="windows-heading">
+        <div class="section-head">
+          <h2 id="windows-heading" data-i18n="bestWorstTitle">Best &amp; worst hours today</h2>
+          <p class="section-sub" data-i18n="bestWorstSub">2-hour windows between 6:00 AM and 9:00 PM</p>
+        </div>
+
+        <div class="windows-stack" id="windows-stack">
+          <div class="window-strip window-best" id="best-window-card">
+            <div class="window-kicker" data-i18n="bestWindowLabel">Best time to go out</div>
+            <div class="window-time" id="best-window-time">--</div>
+            <div class="window-meta" id="best-window-meta">--</div>
+          </div>
+
+          <div class="window-strip window-worst" id="worst-window-card">
+            <div class="window-kicker" data-i18n="worstWindowLabel">Worst air today (avoid)</div>
+            <div class="window-time" id="worst-window-time">--</div>
+            <div class="window-meta" id="worst-window-meta">--</div>
+          </div>
+        </div>
+
+        <div class="daytime-timeline" id="daytime-timeline" aria-label="6 AM to 9 PM AQI timeline"></div>
+      </aside>
+    </section>
+
+    <!-- 24-Hour SVG Chart -->
+    <section class="section-band container chart-section" aria-labelledby="chart-heading">
+      <div class="section-head section-head-row">
+        <div>
+          <h2 id="chart-heading" data-i18n="hourlyChartTitle">Next 24 hours forecast</h2>
+          <p class="section-sub" data-i18n="hourlyChartSub">Hover or tap any hour to inspect AQI, PM2.5, and PM10</p>
+        </div>
+        <div class="chart-legend" aria-hidden="true">
+          <span class="legend-item"><i class="legend-dot legend-now"></i><span data-i18n="nowLabel">Now</span></span>
+          <span class="legend-item"><i class="legend-dot legend-line"></i>US AQI</span>
+        </div>
+      </div>
+
+      <div class="chart-wrap" id="hourly-chart-wrap">
+        <div id="hourly-chart-svg-host" class="chart-svg-host"></div>
+        <div id="chart-tooltip" class="chart-tooltip" hidden role="status"></div>
+      </div>
+    </section>
+
+    <!-- 3-Day Outlook Strip -->
+    <section class="section-band container outlook-section" aria-labelledby="outlook-heading">
+      <div class="section-head">
+        <h2 id="outlook-heading" data-i18n="outlookTitle">3-day outlook</h2>
+        <p class="section-sub" data-i18n="outlookSub">Daily minimum, average, and peak US AQI</p>
+      </div>
+      <div class="outlook-strip" id="outlook-strip"></div>
+    </section>
+
+    <!-- City Comparison & Mask Guide -->
+    <section class="section-band container lower-split">
+      <div class="comparison-panel" aria-labelledby="comparison-heading">
+        <div class="section-head section-head-row">
+          <div>
+            <h2 id="comparison-heading" data-i18n="cityComparisonTitle">Pakistan cities right now</h2>
+            <p class="section-sub" data-i18n="cityComparisonSub">Ranked from cleanest to most polluted. Tap a city to switch.</p>
+          </div>
+          <button type="button" id="refresh-all-btn" class="tool-btn tool-btn-subtle" data-i18n="refreshBtn">Refresh</button>
+        </div>
+        <ol class="city-rank-list" id="city-rank-list"></ol>
+      </div>
+
+      <aside class="mask-panel" aria-labelledby="mask-heading">
+        <div class="section-head">
+          <h2 id="mask-heading" data-i18n="maskGuideTitle">Mask &amp; smog protection guide</h2>
+          <p class="section-sub" data-i18n="maskGuideSub">Why N95/KN95 works when AQI rises above 150</p>
+        </div>
+
+        <div class="mask-diagrams">
+          <figure class="mask-diagram mask-good">
+            <svg viewBox="0 0 180 110" width="180" height="110" role="img" aria-labelledby="svg-n95-title">
+              <title id="svg-n95-title">N95 or KN95 mask sealing tightly against the face and blocking PM2.5 particles</title>
+              <rect x="0" y="0" width="180" height="110" rx="12" fill="currentColor" fill-opacity="0.04"/>
+              <!-- Face profile -->
+              <path d="M98 18 C122 18 134 36 134 56 C134 77 120 92 98 92 C86 92 78 86 74 78 L72 62 C70 57 68 53 71 48 L75 34 C79 23 87 18 98 18 Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+              <!-- N95 Cup Mask -->
+              <path d="M72 44 C56 50 54 70 74 82 C85 84 95 79 99 71 C95 57 86 46 72 44 Z" fill="#16a34a" fill-opacity="0.22" stroke="#16a34a" stroke-width="2.2"/>
+              <path d="M88 53 L126 42 M92 72 L126 76" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="2 2"/>
+              <!-- Blocked PM2.5 particles -->
+              <circle cx="26" cy="48" r="3" fill="#dc2626"/>
+              <circle cx="34" cy="64" r="2.5" fill="#dc2626"/>
+              <circle cx="24" cy="74" r="3" fill="#dc2626"/>
+              <path d="M32 48 L50 54 M39 64 L52 64 M30 74 L51 71" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M51 50 L51 76" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
+              <text x="16" y="24" font-size="11" font-weight="700" fill="#16a34a" data-i18n="svgN95Label">N95 / KN95</text>
+              <text x="16" y="99" font-size="10" fill="currentColor" opacity="0.75" data-i18n="svgN95Sub">95%+ PM2.5 blocked</text>
+            </svg>
+            <figcaption data-i18n="maskN95Caption">Tight nose-to-chin seal filters microscopic PM2.5 smog.</figcaption>
+          </figure>
+
+          <figure class="mask-diagram mask-bad">
+            <svg viewBox="0 0 180 110" width="180" height="110" role="img" aria-labelledby="svg-cloth-title">
+              <title id="svg-cloth-title">Cloth or loose surgical mask letting fine PM2.5 particles pass through gaps</title>
+              <rect x="0" y="0" width="180" height="110" rx="12" fill="currentColor" fill-opacity="0.04"/>
+              <!-- Face profile -->
+              <path d="M98 18 C122 18 134 36 134 56 C134 77 120 92 98 92 C86 92 78 86 74 78 L72 62 C70 57 68 53 71 48 L75 34 C79 23 87 18 98 18 Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+              <!-- Loose flat mask with gaps -->
+              <path d="M67 48 L67 78 L86 79 L86 50 Z" fill="#ea580c" fill-opacity="0.18" stroke="#ea580c" stroke-width="2" stroke-dasharray="3 2"/>
+              <!-- Particles leaking through top/bottom gaps and weave -->
+              <path d="M24 44 Q55 39 76 47" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M22 62 L81 62" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="3 2"/>
+              <path d="M25 81 Q54 88 76 81" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="77" cy="47" r="2.3" fill="#dc2626"/>
+              <circle cx="81" cy="62" r="2.3" fill="#dc2626"/>
+              <circle cx="77" cy="81" r="2.3" fill="#dc2626"/>
+              <text x="16" y="24" font-size="11" font-weight="700" fill="#dc2626" data-i18n="svgClothLabel">Cloth / Surgical</text>
+              <text x="16" y="99" font-size="10" fill="currentColor" opacity="0.75" data-i18n="svgClothSub">Side gaps &amp; coarse weave</text>
+            </svg>
+            <figcaption data-i18n="maskClothCaption">Cloth &amp; blue surgical masks do not filter fine PM2.5.</figcaption>
+          </figure>
+        </div>
+
+        <div id="mask-steps" class="mask-steps"></div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p data-i18n="footerDataNote">Air quality forecast &amp; current readings powered by Open-Meteo (Copernicus CAMS). Advice follows US EPA AQI categories.</p>
+      <p class="footer-disclaimer" data-i18n="footerMedicalNote">Informational guidance only. Seek urgent medical care for breathing difficulty, chest pain, or severe cough.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
